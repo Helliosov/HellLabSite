@@ -7,16 +7,11 @@ const hero=$(".scene"),glass=$('.glass'),a=$('.glass img'),b=$('#next'),motion=$
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,w,h,dpr,px=0,py=0,t=0,last=0,raf,seed=53;
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const particles=Array.from({length:390},(_,i)=>({x:rand(),y:rand(),z:rand(),u:rand(),v:rand(),s:i<12?2+rand()**3*16:rand()**4*1.25+.12}));
-const images=[];
-function load(i){if(i<0||i>42||images[i])return;let im=images[i]=new Image;im.src='glass/'+i+'.webp'}
-function ready(i){return images[i]?.naturalWidth>0}
 function draw(){
  px+=(tx-px)*.085;py+=(ty-py)*.085;focus+=(aim-focus)*.10;
- const small=w<=760,cx=w*(small?.5:.73),cy=h*(small?.56:.5),size=glass.offsetWidth,progress=phase(),fade=smooth(Math.min(progress,4-progress)*1.6);glass.style.opacity=1-fade;
- let f=paused?10:Math.max(0,Math.min(41.999,10+Math.sin(t*.56)*7+px*3+Math.sin(progress*1.57)*14)),k=Math.floor(f);
- for(let i=-2;i<4;i++)load(k+i);
- if(ready(k)&&ready(k+1)){if(a.src!==images[k].src)a.src=images[k].src;if(b.src!==images[k+1].src)b.src=images[k+1].src;b.style.opacity=f-k}
- glass.style.transform='translate(-50%,-50%) translate('+px*12+'px,'+(Math.sin(t*.9)*6+py*10+0)+'px) rotate('+(-4+Math.sin(t*.45)*3-fade*13)+'deg)';
+ const small=w<=760,cx=w*(small?.5:.73),cy=h*(small?.56:.5),size=glass.offsetWidth,progress=phase(),fade=smooth(progress*1.6);
+ glass.style.opacity=1-fade;
+ glass.style.transform='translate(-50%,-50%) translate('+px*8+'px,'+py*7+'px) perspective(900px) rotateY('+(-fade*46)+'deg) rotate('+(-4-fade*13)+'deg)';
  planes.forEach((plane,j)=>{
  const c=plane.getContext('2d');c.clearRect(0,0,w,h);if(!j)camera(progress);
  for(let i=0;i<particles.length;i++){
@@ -33,7 +28,7 @@ function draw(){
  c.fillStyle=g;c.beginPath();c.moveTo(-s,0);c.lineTo(s*.76,-s*p.v);c.lineTo(s*.42,s*.6);c.closePath();c.fill();
  c.fillStyle='#92cdff';c.beginPath();c.moveTo(-s,0);c.lineTo(s*.76,-s*p.v);c.lineTo(s*.21,-s*p.v*.53);c.fill();c.restore()
  }})
- if(fade>0)sculpt(planes[1].getContext("2d"),progress,fade,cx,cy,size);
+ if(fade>0&&progress<4)sculpt(planes[1].getContext("2d"),progress,fade*(1-smooth(progress-3)),cx,cy,size);
 }
 function resize(){w=hero.clientWidth;h=hero.clientHeight;dpr=Math.min(w<761?1.55:1.75,devicePixelRatio);planes.forEach(c=>{c.width=w*dpr;c.height=h*dpr;c.getContext('2d').scale(dpr,dpr)});draw()}
 function frame(now){if(now-last>30){t+=Math.min(.06,(now-last)/1000);last=now;draw()}raf=requestAnimationFrame(frame)}
@@ -43,7 +38,7 @@ new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()}).observe(hero
 const sections=[...document.querySelectorAll('main section')];
 function smooth(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
 function phase(){
- const y=scrollY, anchors=sections.map((s,i)=>i?s.offsetTop+Math.max(0,s.offsetHeight-innerHeight)*.28:0);
+ const y=scrollY, anchors=sections.map((s,i)=>i?s.offsetTop+Math.max(0,s.offsetHeight-document.documentElement.clientHeight)*.28:0);
  let i=0;while(i<4&&y>=anchors[i+1])i++;
  return i===4?4:i+smooth((y-anchors[i])/(anchors[i+1]-anchors[i]))
 }
@@ -68,7 +63,7 @@ function sculpt(c,p,fade,cx,cy,size){
  let theta=spin+t*.42+p*2,cloud=rotate(mul(burst,.88+.13*Math.cos(spin+t*1.3+mode*2)+.32*Math.max(0,1-(t-wave)))),q=tri.map((vertex,j)=>{
  let beta=theta+j*tau/3,dx=k*Math.cos(beta),dy=k*.53*Math.sin(beta);
  let chip=[cloud[0]+dx,cloud[1]+dy,cloud[2]+k*Math.sin(beta+spin)],hpoint=[start[0]+dx*.63,start[1]+dy,start[2]],rock=rotate(mul(vertex,1+.065*Math.sin(t*2+vertex[1]*5)+.22*Math.max(0,1-(t-wave)))),plate=rotate(mul(layer[j],1+.19*Math.max(0,1-Math.abs(focus-l))));
- let v=p<1?mix(hpoint,chip,p):p<2?mix(chip,rock,p-1):p<3?mix(rock,plate,p-2):mix(plate,hpoint,p-3);
+ let v=p<1?mix(hpoint,chip,p):p<2?mix(chip,rock,p-1):p<3?mix(rock,plate,p-2):mix(plate,mul(chip,2.4),p-3);
  return v.map((x,j)=>x+burst[j]*spread*.34)
  });
  let [A,B,D]=q, [x,y,z]=B.map((v,i)=>v-A[i]),[u,v,w]=D.map((v,i)=>v-A[i]),normal=[y*w-z*v,z*u-x*w,x*v-y*u],L=norm(normal)||1;
@@ -105,10 +100,10 @@ function track(){
 addEventListener('scroll',track,{passive:true});track();
 const shots=[...document.querySelectorAll('#world img')];
 function camera(p){
- const n=Math.floor(p),u=p-n;
+ const n=Math.min(3,Math.floor(p)),u=p-n;
  shots.forEach((el,i)=>{
- const start=n%4===i,end=(n+1)%4===i;
- const weight=start?1-u:end?u:0;
+ const start=n===i,end=n+1===i;
+ const weight=start?(n===3?1:1-u):end?u:0;
  el.style.visibility=weight?'visible':'hidden';
  if(!weight)return;
  el.style.zIndex=end?2:1;
