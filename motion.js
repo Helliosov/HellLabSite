@@ -1,3 +1,4 @@
+const snippets=['fn verify(build) {','  digest = hash(bytes);','  return digest == expected;','} // integrity','section .text','  mov rax, [rcx]','  test rax, rax','  jz .exit','0x4C  41  42  00','> trace --frame','const region = code[i];','if (signed) {','  inspect(image);','} // runtime'];
 const $=s=>document.querySelector(s),menu=$('#menu'),links=$('nav');
 function toggle(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.innerText=open?'Close':'Menu'}
 menu.onclick=()=>toggle(!links.classList.contains('open'));links.onclick=()=>toggle(false);
@@ -19,6 +20,7 @@ function draw(){
  glass.style.transform='translate(-50%,-50%) translate('+px*12+'px,'+(Math.sin(t*.9)*9+py*10+0)+'px) rotate('+(-4+Math.sin(t*.45)*3-fade*13)+'deg)';
  planes.forEach((plane,j)=>{
  const c=plane.getContext('2d');c.clearRect(0,0,w,h);if(!j)field(c,cx,cy,size,progress,false);
+ if(!j)telemetry(c,cx,cy,size,progress);
  for(let i=0;i<particles.length;i++){
  const p=particles[i],angle=p.x*6.283+t*.027*(.3+p.z),r=(.45+p.y**2*.65)*size;
  const X=Math.cos(angle)*r,Y=Math.sin(angle)*r*(.46+p.v*.19)+(p.u-.5)*size*.36;
@@ -133,3 +135,72 @@ function field(c,cx,cy,size,p,front){
  c.restore()
 }
 addEventListener('scroll',()=>{if(paused)draw()},{passive:true});addEventListener('resize',resize);resize();sync();
+
+// Opening titles. Project a stream of source fragments through a rotating camera.
+
+function telemetry(c,x,y,s,p){
+ c.save();c.translate(x,y);
+ const r=Math.min(s*.47,w*(w<=760?.413:.245),h*.408),n=Math.round(p);
+ c.font='10px monospace';
+ for(let i=0;i<4;i++){
+ c.save();c.scale(i%2?-1:1,i<2?-1:1);c.strokeStyle='#79cfff85';c.lineWidth=1;
+ c.beginPath();c.moveTo(r-14,r);c.lineTo(r,r);c.lineTo(r,r-14);c.stroke();c.restore()
+ }
+ c.fillStyle='#97ddff';c.fillText('0'+(n+1)+' / '+['ORIGIN','COMPILE','TRACE','VERIFY','LINK'][n],-r+7,-r+16);
+ for(let i=0;i<6;i++){
+ let k=(i+Math.floor(t*1.6)+n*3)%snippets.length;
+ c.globalAlpha=.16+.55*(i/6)**3;
+ c.fillText(snippets[k],r-143,r-74+i*12-((t*1.6)%1)*12)
+ }
+ c.restore()
+}
+(()=>{
+ const film=$('#film'),screen=film.querySelector('canvas'),ctx=screen.getContext('2d'),reel=$('#reel');
+ const stream=Array.from({length:190},(_,i)=>[rand()*6.283,.19+rand()*.65,rand(),snippets[i%snippets.length]]);
+ const cloud=Array.from({length:1250},()=>{let x=rand()-.5,y=rand()-.5;if(Math.abs(y)>.105)x=Math.sign(x)*(.25+Math.abs(x)*.44);return [x*.8-y*.24,y,rand()*6.283,rand()]});
+ let start,id;
+ const ramp=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ function stop(){cancelAnimationFrame(id);film.close();film.style.opacity=1;sync()}
+ function render(now){
+ if(!film.open)return;
+ const u=(now-start)/1000;if(u>6.1)return stop();
+ const W=innerWidth,H=innerHeight,S=Math.min(W*.84,H*.69),D=Math.min(1.5,devicePixelRatio);
+ if(screen.width!==Math.floor(W*D)||screen.height!==Math.floor(H*D)){screen.width=W*D;screen.height=H*D}
+ const c=ctx;c.setTransform(D,0,0,D,0,0);c.fillStyle='#010309';c.fillRect(0,0,W,H);
+ const join=ramp((u-1.6)/1.8),shine=ramp((u-3.1)/.75),out=ramp((u-5.22)/.87);
+ film.style.opacity=1-out;
+ c.save();c.translate(W/2,H*(.5-.07*shine));
+ const glow=c.createRadialGradient(0,0,0,0,0,S);
+ glow.addColorStop(0,'#12459f');glow.addColorStop(1,'#00133700');c.fillStyle=glow;c.globalAlpha=.42+.55*Math.sin(join*Math.PI);c.fillRect(-W,-H,2*W,2*H);
+ c.font='12px monospace';
+ for(const [angle,r,z,line] of stream){
+ let depth=1-((z+u*.32+.09*u*u)%1),scale=.54/(depth+.045),a=angle+u*.21+join*1.6;
+ c.save();c.rotate(a);c.translate(S*r*scale,0);c.scale(scale,scale);
+ c.globalAlpha=(1-depth)*(.56-.52*join);c.fillStyle=z>.75?'#a1faff':'#479dff';c.fillRect(0,0,12+u*5,1);c.rotate(-a*.86);c.fillText(line,0,14);c.restore()
+ }
+ c.globalAlpha=shine;
+ if(a.naturalWidth)c.drawImage(a,-S*.43,-S*.43,S*.86,S*.86);
+ c.font='10px monospace';
+ for(const [x,y,angle,z] of cloud){
+ let q=ramp((u-1.34-z*.86)/1.35),v=angle+u*1.6,rad=(1-q)*S*(.4+z);
+ c.globalAlpha=q*(1-shine);c.fillStyle=z>.68?'#c3faff':'#449eff';
+ c.fillText(z>.5?'1':'0',x*S*.55+Math.cos(v)*rad,y*S*.55+Math.sin(v)*rad)
+ }
+ let beam=(u-3.42)*S*.91;
+ c.globalAlpha=Math.exp(-Math.pow((u-3.42)*3,2));c.shadowColor='#228aff';c.shadowBlur=22;c.fillStyle='#a4faff';c.fillRect(-W,beam,2*W,2);c.shadowBlur=0;
+ c.shadowColor="#000";c.shadowBlur=12;c.textAlign="center";c.globalAlpha=1-ramp((u-1.22)/.54);c.fillStyle='#e2faff';c.font='bold '+Math.min(W*.047,24)+'px monospace';c.fillText('> helllab --init'.slice(0,Math.floor(u*17))+'_',0,0);
+ c.globalAlpha=ramp((u-3.65)/.7);c.font='bold '+Math.min(W*.06,36)+'px Arial';c.fillText('H E L L L A B',0,S*.43);
+ c.restore();c.fillStyle='#000';c.fillRect(0,0,W,H*.105);c.fillRect(0,H*.895,W,H*.105);
+ c.fillStyle='#91ceff';c.font='11px monospace';c.fillText('HL  //  '+(u<1.6?'01   SOURCE':u<3.5?'02   ASSEMBLY':'03   IDENTITY'),W*.05,H*.06);
+ c.fillText('00:00:0'+Math.floor(u)+':'+String(Math.floor(u%1*24)).padStart(2,'0'),W*.05,H*.95);
+ c.fillRect(0,H*.895,W*u/6.1,1);id=requestAnimationFrame(render)
+ }
+ function play(){
+ if(!film.showModal||!ctx)return;
+ film.showModal();cancelAnimationFrame(raf);start=performance.now();id=requestAnimationFrame(render);
+ try{sessionStorage.setItem('hl-film','1')}catch{}
+ }
+ film.querySelector('button').onclick=stop;film.oncancel=e=>{e.preventDefault();stop()};reel.onclick=play;
+ let seen=false;try{seen=sessionStorage.getItem('hl-film')}catch{}
+ if(!paused&&!seen&&!location.hash&&scrollY<5)play()
+})();
