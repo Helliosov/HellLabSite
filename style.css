@@ -82,3 +82,7 @@ nav.open{border:1px solid #87accb}
 }
 .symbol{background:linear-gradient(90deg,currentColor 30%,transparent 30% 70%,currentColor 70%)} .motion[aria-pressed=true] i{border-left-color:#143457} @media(min-width:761px){#world img:first-child{object-position:88% 50%}.glass{left:72%}}
 #film video{display:block;width:100%;height:100%;object-fit:cover}#film{transition:opacity .32s}
+#world img{transform-origin:0 0;object-fit:fill;max-width:none;will-change:transform,opacity}
+header.scrolled,header{background:linear-gradient(#eef6ffed,#eef6ff80 62%,transparent);backdrop-filter:none;border:0}
+header:after{display:none}
+@media(max-width:760px){.scene{mask-image:linear-gradient(black 84%,transparent)}#world:after{background:linear-gradient(#edf4fc80,transparent 28%,transparent 77%,#edf4fc)}}
