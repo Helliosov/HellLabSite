@@ -53,3 +53,31 @@ html:has(#film[open]){overflow:hidden}
 #film button:focus:not(:focus-visible){outline:none}
 #film button:focus-visible{outline:1px solid #80dfff}
 @media(max-width:760px){#reel{margin:13px 0 40px}}
+:root{--ice:#0956b3;--line:#12437545}
+html,body,footer,#film{background:#edf4fc;color:#092443}
+.hero,.scene,header{background:transparent}
+.scene{overflow:hidden}
+#world,#world img,#world:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#world{isolation:isolate}
+#world img{object-fit:cover;object-position:81% center;transform-origin:75% 48%}
+#world img:not(:first-child){visibility:hidden}
+#world:after{content:'';z-index:3;background:linear-gradient(90deg,#eff5ffe6,#eff5ffc7 36%,transparent 66%),linear-gradient(#eef7ff92,transparent 19%,transparent 87%,#e9f4ff91)}
+.glass{mix-blend-mode:normal;filter:url(#key) drop-shadow(0 15px 18px #204a9230);width:min(30vw,47vh);top:41%;left:74%}
+.glass:after{display:none}
+header.scrolled,nav.open{background:#eff6ffed}
+nav,nav a,.scroll,.motion,.copy p,p,details p,.row p,#explain,.action+.action,footer a,summary,button.layerpick,.micro,footer{color:#143457}
+nav a:hover,nav a[aria-current],.symbol,h1 span,h2 em,.scroll:hover,footer a:hover{color:#0750ae;background-image:none;filter:none}
+.micro:before{width:24px;height:1px;background:#0750ae}
+.motion,#film button,#reel,.outline,.action+.action{color:#092953;background:#f4faffac;border:1px solid #13448750;backdrop-filter:blur(14px)}
+.action,#film button:hover,#reel:hover,.outline:hover{background:#063b84;color:white}
+.motion i{border-inline-color:#143457}.circle,.circle:after{border-color:#143457}
+.layerpick i{border-color:#0058bf}.layerpick[aria-pressed=true] i{background:#0058bf;box-shadow:none}
+@media(max-width:760px){
+.scene{background:#edf4fc;mask-image:linear-gradient(black 80%,transparent)}
+#world img{object-position:96% 50%}
+#world:after{background:linear-gradient(#edf4fcdf,transparent 32%,transparent 82%,#edf4fc)}
+.glass{width:min(51vw,25svh);top:46%;left:51%}
+header{background:linear-gradient(#edf4fcf7,transparent)}
+nav.open{border:1px solid #87accb}
+}
+.symbol{background:linear-gradient(90deg,currentColor 30%,transparent 30% 70%,currentColor 70%)} .motion[aria-pressed=true] i{border-left-color:#143457} @media(min-width:761px){#world img:first-child{object-position:88% 50%}.glass{left:72%}}
