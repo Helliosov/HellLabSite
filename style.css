@@ -1,0 +1,44 @@
+:root{--ice:#82deff;--line:#92baff39}
+header{position:fixed;z-index:10;padding-block:22px;background:linear-gradient(#03060cef,transparent);transition:background .4s}
+header.scrolled{background:#03060cd9;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header:after{content:'';position:absolute;bottom:0;left:0;width:var(--read,0%);height:1px;background:linear-gradient(90deg,transparent,#137cff,#b4faff);box-shadow:0 0 10px #128aff}
+nav a{position:relative;padding:9px 0;transition:.3s}
+nav a[aria-current]{color:white}
+nav a:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--ice);transform:scaleX(0);transition:.35s}
+nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
+.symbol{color:#d7efff;filter:drop-shadow(0 0 9px #258aff66)}
+.micro:before{width:26px;height:13px;background:repeating-linear-gradient(110deg,transparent 0 3px,#77caff 3px 5px);box-shadow:none}
+.micro{font-weight:bold;letter-spacing:.18em}
+h1{font-size:min(8vw,15vh);letter-spacing:-.08em;line-height:.98}
+h1 span,h2 em{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.065em;background:linear-gradient(108deg,#fbfcff,#a6d9ff 38%,#5592ff 62%,#dcfcff 72%,#659aff);background-size:190% 100%;background-clip:text;color:transparent;padding-right:.12em;animation:spectrum 9s ease infinite alternate}
+@keyframes spectrum{to{background-position:100% 0}}
+.copy p{max-width:35ch;color:#c5cfdf}
+.hero .copy{margin-top:0}
+.scene{background:radial-gradient(ellipse 42% 56% at 73% 50%,#102d61,#050f26 50%,transparent 100%)}
+.glass{width:min(46vw,73vh)}
+.glass:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 42%,#b1e6ff85 49%,transparent 54%);background-size:320% 100%;mix-blend-mode:color-dodge;animation:flash 8s infinite}
+@keyframes flash{0%,62%{background-position:100% 0}95%,100%{background-position:0 0}}
+section:not(.hero){padding-top:15vh;padding-bottom:13vh}
+h2{line-height:1.04;font-size:clamp(44px,5vw,97px);text-wrap:balance}
+.row,details,.layerpick{border-top:1px solid var(--line);transition:background .4s,padding .4s}
+.row:hover,details[open],.layerpick[aria-pressed=true]{background:linear-gradient(90deg,#1774ff1c,transparent);padding-left:16px;border-color:#629dff}
+details[open] p{animation:appear .45s}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+.layerpick{display:flex;align-items:center;text-align:left;gap:16px;padding:18px 0;width:100%;font-size:clamp(22px,2vw,40px);letter-spacing:-.04em}
+.layerpick i{width:24px;height:15px;transform:skew(-32deg);border:1px solid #70adff}
+.layerpick[aria-pressed=true] i{background:#9eeaff;box-shadow:0 0 15px #237eff}
+#explain{margin-top:20px;min-height:5em}
+.action,.outline{transition:transform .35s,box-shadow .4s,background .3s}
+.action:hover,.outline:hover{transform:translateY(-3px);box-shadow:0 0 30px #328eff65}
+.action+.action{background:transparent;color:#c4e7ff}
+.circle{box-shadow:inset 0 0 15px #1f8cff40}
+.circle:after{animation:fall 1.8s infinite}
+@keyframes fall{50%{transform:translateY(3px) rotate(45deg)}}
+.enter{animation:unveil .85s cubic-bezier(.15,.7,.2,1) both}
+@keyframes unveil{from{opacity:0;transform:translateY(26px);filter:blur(7px)}}
+.paused *,.paused *:after{animation-play-state:paused!important}
+@media(max-width:970px){nav{gap:1.7vw}header{padding-inline:4vw}}
+@media(max-width:760px){header{padding:14px 5vw}nav{top:60px}nav.open{animation:appear .3s}h1{font-size:min(16vw,9.7svh)}.scene{height:45svh;background:radial-gradient(ellipse at 50% 54%,#102c60,transparent 70%),#03060c;mask-image:linear-gradient(black 91%,transparent)}.glass{width:min(78vw,36svh);top:56%;left:50%}.copy{top:max(46svh,255px)}section:not(.hero){padding:47svh 6vw 10svh}h2{font-size:10.4vw;margin:19px 0 24px}.motion{top:34svh;bottom:auto}.rail{bottom:22px;z-index:1}.micro{font-size:11px}.row,details{padding-block:18px}.copy p{max-width:32ch}.hero{min-height:max(100svh,670px)}}
+@media(max-height:500px) and (orientation:landscape){.scene{height:100svh;width:47%;mask-image:none}.glass{width:40vw;top:50%}.copy{top:100px}h1{font-size:8vw}section:not(.hero){padding:95px 50% 50px 5%}h2{font-size:6vw}.motion{top:auto;bottom:10px}.hero{min-height:500px}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}
+h1,h2{word-spacing:.055em;text-wrap:balance}
